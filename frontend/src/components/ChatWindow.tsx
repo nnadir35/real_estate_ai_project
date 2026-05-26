@@ -60,15 +60,6 @@ export default function ChatWindow() {
         {messages.map((msg, i) => (
           <div key={i} className={`chat-bubble ${msg.role}`}>
             <p>{msg.content}</p>
-            {msg.sources && msg.sources.length > 0 && (
-              <ul className="chat-sources">
-                {msg.sources.map((s, j) => (
-                  <li key={j}>
-                    {s.file}{s.page != null ? ` — sayfa ${s.page + 1}` : ''}
-                  </li>
-                ))}
-              </ul>
-            )}
           </div>
         ))}
 
