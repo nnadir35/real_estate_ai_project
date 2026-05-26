@@ -1,17 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
-import { sendChat, Message, Source } from '../api'
+import { sendChat, Message } from '../api'
 import './ChatWindow.css'
 
 const SESSION_ID = crypto.randomUUID()
 
-interface ChatMessage extends Message {
-  sources?: Source[]
-}
-
 export default function ChatWindow() {
-  const enabled = true
-  const [messages, setMessages] = useState<ChatMessage[]>([])
+  const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const bottomRef = useRef<HTMLDivElement>(null)
@@ -30,10 +25,7 @@ export default function ChatWindow() {
 
     try {
       const res = await sendChat(question, SESSION_ID)
-      setMessages((prev) => [
-        ...prev,
-        { role: 'assistant', content: res.answer, sources: res.sources },
-      ])
+      setMessages((prev) => [...prev, { role: 'assistant', content: res.answer }])
     } catch (err: unknown) {
       setMessages((prev) => [
         ...prev,
@@ -52,46 +44,66 @@ export default function ChatWindow() {
   }
 
   return (
-    <div className="chat-window">
+    <div className="chat-root">
       <div className="chat-messages">
         {messages.length === 0 && (
-          <p className="chat-placeholder">Sorunuzu yazın...</p>
+          <div className="chat-empty">
+            <div className="chat-empty-icon">
+              <span className="material-symbols-outlined" style={{ fontSize: 28, fontVariationSettings: "'FILL' 1" }}>auto_awesome</span>
+            </div>
+            <p className="chat-empty-text">Sorunuzu yazın, size yardımcı olayım.</p>
+          </div>
         )}
 
         {messages.map((msg, i) => (
-          <div key={i} className={`chat-bubble ${msg.role}`}>
-            {msg.role === 'assistant'
-              ? <ReactMarkdown>{msg.content}</ReactMarkdown>
-              : <p>{msg.content}</p>}
+          <div key={i} className={`chat-bubble-row ${msg.role}`}>
+            {msg.role === 'assistant' && (
+              <div className="chat-ai-icon">
+                <span className="material-symbols-outlined" style={{ fontSize: 16, fontVariationSettings: "'FILL' 1" }}>auto_awesome</span>
+              </div>
+            )}
+            <div className={`chat-bubble ${msg.role}`}>
+              {msg.role === 'assistant'
+                ? <ReactMarkdown>{msg.content}</ReactMarkdown>
+                : <p>{msg.content}</p>}
+            </div>
           </div>
         ))}
 
         {loading && (
-          <div className="chat-bubble assistant">
-            <p className="chat-typing">Yanıt hazırlanıyor...</p>
+          <div className="chat-bubble-row assistant">
+            <div className="chat-ai-icon">
+              <span className="material-symbols-outlined" style={{ fontSize: 16, fontVariationSettings: "'FILL' 1" }}>auto_awesome</span>
+            </div>
+            <div className="chat-bubble assistant">
+              <p className="chat-typing">Yanıt hazırlanıyor…</p>
+            </div>
           </div>
         )}
 
         <div ref={bottomRef} />
       </div>
 
-      <div className="chat-input-row">
-        <textarea
-          className="chat-input"
-          rows={2}
-          placeholder="Sorunuzu yazın..."
-          disabled={!enabled || loading}
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={handleKeyDown}
-        />
-        <button
-          className="chat-send"
-          disabled={!enabled || loading || !input.trim()}
-          onClick={handleSend}
-        >
-          Gönder
-        </button>
+      <div className="chat-input-wrapper">
+        <div className="chat-input-bar">
+          <input
+            className="chat-input"
+            type="text"
+            placeholder="Sorunuzu yazın..."
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={handleKeyDown}
+            disabled={loading}
+          />
+          <button
+            className="chat-send-btn"
+            onClick={handleSend}
+            disabled={loading || !input.trim()}
+          >
+            <span className="material-symbols-outlined" style={{ fontSize: 20 }}>arrow_upward</span>
+          </button>
+        </div>
+        <p className="chat-powered-by">Powered by Real Estate AI Engine</p>
       </div>
     </div>
   )

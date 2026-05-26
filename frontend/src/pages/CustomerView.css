@@ -1,21 +1,51 @@
-.customer-view {
+.page-shell {
   display: flex;
-  flex-direction: column;
   width: 100%;
-  max-width: 760px;
   height: 100vh;
-  padding: 24px 16px;
-  gap: 16px;
 }
 
-.customer-header h1 {
-  font-size: 1.4rem;
-  color: #1a1a2e;
-}
-
-.customer-main {
+.page-content {
+  margin-left: 280px;
+  flex: 1;
   display: flex;
   flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.customer-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+.customer-hero {
+  padding: 2rem 2rem 0;
+  max-width: 900px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.customer-title {
+  font-family: 'Manrope', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: #0b1c30;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.customer-sub {
+  font-size: 15px;
+  color: #5c5f61;
+  margin-top: 6px;
+}
+
+.customer-chat-area {
   flex: 1;
   min-height: 0;
+  position: relative;
+  overflow: hidden;
 }

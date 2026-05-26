@@ -220,3 +220,4 @@ __marimo__/
 posts/
 scraper.py
 frontend/node_modules/
+ai-service/chroma_db/
