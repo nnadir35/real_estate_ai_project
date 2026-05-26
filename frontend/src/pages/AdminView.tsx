@@ -4,7 +4,7 @@ import TopBar from '../components/TopBar'
 import { listFiles, uploadPDFs, deleteFile } from '../api'
 import './AdminView.css'
 
-const ADMIN_PASSWORD = 'admin123'
+const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD
 
 function cleanFilename(raw: string, index: number): string {
   const idMatch = raw.match(/P\d+/i)
