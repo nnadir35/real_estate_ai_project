@@ -3,20 +3,32 @@ import { uploadPDFs, listFiles, deleteFile } from '../api';
 
 interface Props {
   onUploaded: () => void;
+  onFilesLoaded?: (count: number) => void;
 }
 
-export default function UploadPanel({ onUploaded }: Props) {
+function cleanFilename(raw: string, index: number): string {
+  let name = raw;
+  if (name.startsWith('ilan_')) name = name.slice('ilan_'.length);
+  name = name.replace(/_referrerPage__2Ftr\.pdf$/i, '');
+  name = name.replace(/\.pdf$/i, '');
+  if (/^\d+$/.test(name)) return `İlan #${index + 1}`;
+  return `İlan #${index + 1}`;
+}
+
+export default function UploadPanel({ onUploaded, onFilesLoaded }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadMsg, setUploadMsg] = useState('');
   const [uploadError, setUploadError] = useState(false);
   const [files, setFiles] = useState<string[]>([]);
   const [deletingFile, setDeletingFile] = useState<string | null>(null);
+  const [clearingAll, setClearingAll] = useState(false);
 
   async function fetchFiles() {
     try {
       const res = await listFiles();
       setFiles(res.files);
+      onFilesLoaded?.(res.files.length);
     } catch {
       // silently ignore
     }
@@ -38,11 +50,8 @@ export default function UploadPanel({ onUploaded }: Props) {
     setUploadMsg('');
     setUploadError(false);
     try {
-      const results = await uploadPDFs(arr);
-      const summary = results
-        .map((r) => `${r.filename} (${r.chunks_indexed} parça)`)
-        .join(', ');
-      setUploadMsg(`✓ ${summary}`);
+      await uploadPDFs(arr);
+      setUploadMsg(`✓ ${arr.length} dosya yüklendi`);
       setUploadError(false);
       onUploaded();
       await fetchFiles();
@@ -64,6 +73,19 @@ export default function UploadPanel({ onUploaded }: Props) {
       alert(`Silinemedi: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
       setDeletingFile(null);
+    }
+  }
+
+  async function handleClearAll() {
+    if (!confirm(`${files.length} dosyanın tamamı silinsin mi?`)) return;
+    setClearingAll(true);
+    try {
+      await Promise.all(files.map((f) => deleteFile(f)));
+      await fetchFiles();
+    } catch (err: unknown) {
+      alert(`Silinemedi: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      setClearingAll(false);
     }
   }
 
@@ -92,27 +114,42 @@ export default function UploadPanel({ onUploaded }: Props) {
           <p>Yükleniyor...</p>
         ) : (
           <>
-            <p>📄 PDF sürükleyin ya da tıklayın (çoklu seçim)</p>
+            <p>📄 PDF sürükleyin ya da tıklayın</p>
             {uploadMsg && <span className="upload-msg">{uploadMsg}</span>}
           </>
         )}
       </div>
 
       {files.length > 0 && (
-        <div className="file-scroll-track">
-          {files.map((f) => (
-            <div key={f} className="file-card">
-              <span className="file-card-icon">📄</span>
-              <span className="file-card-name">{f}</span>
+        <div className="file-list-section">
+          <div className="file-list-header">
+            <span className="file-count-badge">{files.length} belge yüklendi</span>
+            {files.length > 3 && (
               <button
-                className="file-card-delete"
-                onClick={() => handleDelete(f)}
-                disabled={deletingFile === f}
+                className="btn-clear-all"
+                onClick={handleClearAll}
+                disabled={clearingAll}
               >
-                {deletingFile === f ? '…' : 'Sil'}
+                {clearingAll ? 'Siliniyor…' : 'Tümünü Temizle'}
               </button>
-            </div>
-          ))}
+            )}
+          </div>
+
+          <div className="file-list">
+            {files.map((f, i) => (
+              <div key={f} className="file-card">
+                <span>📄</span>
+                <span className="file-card-name">{cleanFilename(f, i)}</span>
+                <button
+                  className="file-card-delete"
+                  onClick={() => handleDelete(f)}
+                  disabled={deletingFile === f}
+                >
+                  {deletingFile === f ? '…' : 'Sil'}
+                </button>
+              </div>
+            ))}
+          </div>
         </div>
       )}
     </div>

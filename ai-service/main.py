@@ -15,6 +15,121 @@ load_dotenv()
 
 app = FastAPI(title="Emlak RAG AI Service")
 
+CITIES = [
+    "İstanbul", "istanbul",
+    "Ankara", "ankara",
+    "İzmir", "izmir",
+    "Bursa", "bursa",
+    "Antalya", "antalya",
+    "Adana", "adana",
+    "Konya", "konya",
+    "Gaziantep", "gaziantep",
+    "Mersin", "mersin",
+    "Kocaeli", "kocaeli",
+    "Eskişehir", "eskişehir",
+    "Trabzon", "trabzon",
+]
+
+CITY_CANONICAL = {
+    "istanbul": "İstanbul",
+    "ankara": "Ankara",
+    "izmir": "İzmir",
+    "bursa": "Bursa",
+    "antalya": "Antalya",
+    "adana": "Adana",
+    "konya": "Konya",
+    "gaziantep": "Gaziantep",
+    "mersin": "Mersin",
+    "kocaeli": "Kocaeli",
+    "eskişehir": "Eskişehir",
+    "trabzon": "Trabzon",
+}
+
+DISTRICTS = [
+    "Ataşehir", "ataşehir",
+    "Kadıköy", "kadıköy",
+    "Maltepe", "maltepe",
+    "Şişli", "şişli",
+    "Beşiktaş", "beşiktaş",
+    "Üsküdar", "üsküdar",
+    "Beyoğlu", "beyoğlu",
+    "Bağcılar", "bağcılar",
+    "Pendik", "pendik",
+    "Kartal", "kartal",
+    "Ümraniye", "ümraniye",
+    "Sarıyer", "sarıyer",
+    "Bahçelievler", "bahçelievler",
+    "Çankaya", "çankaya",
+    "Keçiören", "keçiören",
+    "Mamak", "mamak",
+    "Yenimahalle", "yenimahalle",
+    "Etimesgut", "etimesgut",
+    "Konak", "konak",
+    "Bornova", "bornova",
+    "Karşıyaka", "karşıyaka",
+    "Buca", "buca",
+    "Osmangazi", "osmangazi",
+    "Nilüfer", "nilüfer",
+    "Yıldırım", "yıldırım",
+    "Muratpaşa", "muratpaşa",
+    "Kepez", "kepez",
+]
+
+DISTRICT_CANONICAL = {
+    "ataşehir": "Ataşehir",
+    "kadıköy": "Kadıköy",
+    "maltepe": "Maltepe",
+    "şişli": "Şişli",
+    "beşiktaş": "Beşiktaş",
+    "üsküdar": "Üsküdar",
+    "beyoğlu": "Beyoğlu",
+    "bağcılar": "Bağcılar",
+    "pendik": "Pendik",
+    "kartal": "Kartal",
+    "ümraniye": "Ümraniye",
+    "sarıyer": "Sarıyer",
+    "bahçelievler": "Bahçelievler",
+    "çankaya": "Çankaya",
+    "keçiören": "Keçiören",
+    "mamak": "Mamak",
+    "yenimahalle": "Yenimahalle",
+    "etimesgut": "Etimesgut",
+    "konak": "Konak",
+    "bornova": "Bornova",
+    "karşıyaka": "Karşıyaka",
+    "buca": "Buca",
+    "osmangazi": "Osmangazi",
+    "nilüfer": "Nilüfer",
+    "yıldırım": "Yıldırım",
+    "muratpaşa": "Muratpaşa",
+    "kepez": "Kepez",
+}
+
+
+def extract_city(text: str) -> str | None:
+    lower = text.lower()
+    for key, canonical in CITY_CANONICAL.items():
+        if key in lower:
+            return canonical
+    return None
+
+
+def extract_district(text: str) -> str | None:
+    lower = text.lower()
+    for key, canonical in DISTRICT_CANONICAL.items():
+        if key in lower:
+            return canonical
+    return None
+
+
+def extract_listing_type(text: str) -> str | None:
+    lower = text.lower()
+    if "kiralık" in lower or "kiralik" in lower:
+        return "kiralık"
+    if "satılık" in lower or "satilik" in lower:
+        return "satılık"
+    return None
+
 CHROMA_DIR = "./chroma_db"
 COLLECTION_NAME = "emlak_docs"
 
@@ -77,8 +192,19 @@ async def upload(files: list[UploadFile] = File(...)):
             raise HTTPException(status_code=422, detail=f"{file.filename}: No text could be extracted.")
 
         chunks = text_splitter.split_documents(pages)
+        full_text = " ".join(p.page_content for p in pages)
+        doc_city = extract_city(full_text)
+        doc_district = extract_district(full_text)
+        doc_type = extract_listing_type(full_text)
+
         for chunk in chunks:
             chunk.metadata["source_file"] = file.filename
+            if doc_city:
+                chunk.metadata["city"] = doc_city
+            if doc_district:
+                chunk.metadata["district"] = doc_district
+            if doc_type:
+                chunk.metadata["type"] = doc_type
 
         vectorstore.add_documents(chunks)
         results.append({
@@ -116,8 +242,25 @@ async def delete_file(filename: str):
 
 @app.post("/chat")
 async def chat(request: ChatRequest):
-    # 1. Soruyu ChromaDB'de ara, en benzer 4 chunk'ı getir
-    results = vectorstore.similarity_search(request.question, k=4)
+    # 1. Detect city/district in question for metadata filtering
+    question_city = extract_city(request.question)
+    question_district = extract_district(request.question)
+
+    chroma_filter: dict | None = None
+    if question_city and question_district:
+        chroma_filter = {"$and": [{"city": question_city}, {"district": question_district}]}
+    elif question_city:
+        chroma_filter = {"city": question_city}
+    elif question_district:
+        chroma_filter = {"district": question_district}
+
+    k = 10 if chroma_filter else 6
+
+    results = vectorstore.similarity_search(
+        request.question,
+        k=k,
+        filter=chroma_filter,
+    )
 
     if not results:
         return {
@@ -126,7 +269,7 @@ async def chat(request: ChatRequest):
             "sources": [],
         }
 
-    # 2. Chunk'ları tek bir bağlam metni haline getir
+    # 2. Build context from retrieved chunks
     context = "\n\n---\n\n".join(doc.page_content for doc in results)
 
     user_message = (

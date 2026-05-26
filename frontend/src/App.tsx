@@ -6,6 +6,10 @@ import './App.css'
 export default function App() {
   const [docsReady, setDocsReady] = useState(false)
 
+  function handleFilesLoaded(count: number) {
+    if (count > 0) setDocsReady(true)
+  }
+
   return (
     <div className="app">
       <header className="app-header">
@@ -14,7 +18,7 @@ export default function App() {
       </header>
 
       <main className="app-main">
-        <UploadPanel onUploaded={() => setDocsReady(true)} />
+        <UploadPanel onUploaded={() => setDocsReady(true)} onFilesLoaded={handleFilesLoaded} />
         <ChatWindow enabled={docsReady} />
       </main>
     </div>

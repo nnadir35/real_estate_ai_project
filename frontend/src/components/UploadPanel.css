@@ -2,6 +2,8 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
+  overflow: visible;
 }
 
 /* ── drop zone ── */
@@ -27,61 +29,77 @@
   font-size: 0.85rem;
 }
 
-/* ── horizontal card row ── */
-.file-scroll-track {
-  display: flex;
-  flex-direction: row;
-  gap: 10px;
-  overflow-x: auto;
-  padding: 4px 2px 10px;
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
-}
-
-.file-scroll-track::-webkit-scrollbar        { height: 5px; }
-.file-scroll-track::-webkit-scrollbar-track  { background: #f0f0f0; border-radius: 4px; }
-.file-scroll-track::-webkit-scrollbar-thumb  { background: #c0c8d8; border-radius: 4px; }
-
-/* ── single file card ── */
-.file-card {
-  scroll-snap-align: start;
-  flex: 0 0 140px;
+/* ── file list section ── */
+.file-list-section {
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 8px;
-  background: #fff;
-  border: 1px solid #dde;
-  border-radius: 12px;
-  padding: 14px 10px 10px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.07);
-  transition: box-shadow 0.15s;
+  min-width: 0;
 }
-.file-card:hover { box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12); }
 
-.file-card-icon { font-size: 2rem; line-height: 1; }
+.file-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.file-count-badge {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #4a6fa5;
+  background: #e8f0fb;
+  border-radius: 20px;
+  padding: 3px 10px;
+}
+
+.btn-clear-all {
+  font-size: 0.75rem;
+  color: #c0392b;
+  background: none;
+  border: 1px solid #e8c0c0;
+  border-radius: 20px;
+  padding: 3px 10px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.btn-clear-all:hover    { background: #fdecea; border-color: #c0392b; }
+.btn-clear-all:disabled { opacity: 0.45; cursor: default; }
+
+/* ── wrap card grid ── */
+.file-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.file-card {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #f5f5f5;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+}
 
 .file-card-name {
-  width: 100%;
-  text-align: center;
-  font-size: 0.76rem;
-  color: #444;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  color: #333;
+  font-weight: 500;
   white-space: nowrap;
 }
 
 .file-card-delete {
-  margin-top: auto;
-  width: 100%;
-  background: none;
-  border: 1px solid #e8c0c0;
+  padding: 1px 7px;
+  background: #c0392b;
+  border: none;
   border-radius: 20px;
   cursor: pointer;
-  color: #c0392b;
-  font-size: 0.76rem;
-  padding: 3px 0;
-  transition: background 0.15s, border-color 0.15s;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  transition: background 0.15s;
 }
-.file-card-delete:hover    { background: #fdecea; border-color: #c0392b; }
+.file-card-delete:hover    { background: #a93226; }
 .file-card-delete:disabled { opacity: 0.45; cursor: default; }
