@@ -1,18 +1,30 @@
 import { useEffect, useRef, useState } from 'react';
 import { uploadPDFs, listFiles, deleteFile } from '../api';
+import './UploadPanel.css' with { type: 'css' };
 
 interface Props {
   onUploaded: () => void;
   onFilesLoaded?: (count: number) => void;
 }
 
+// Sadece 'P08456380' gibi ID kısmını çeken temizleme fonksiyonu
 function cleanFilename(raw: string, index: number): string {
+  // Eğer dosya adının içinde P ile başlayan bir numara dizesi varsa direkt onu al
+  const idMatch = raw.match(/P\d+/i);
+  if (idMatch) {
+    return idMatch[0].toUpperCase();
+  }
+
+  // Bulamazsa varsayılan temizlemeyi yap
   let name = raw;
   if (name.startsWith('ilan_')) name = name.slice('ilan_'.length);
   name = name.replace(/_referrerPage__2Ftr\.pdf$/i, '');
   name = name.replace(/\.pdf$/i, '');
-  if (/^\d+$/.test(name)) return `İlan #${index + 1}`;
-  return `İlan #${index + 1}`;
+
+  if (!name || /^\d+$/.test(name)) {
+    return `İlan #${index + 1}`;
+  }
+  return name;
 }
 
 export default function UploadPanel({ onUploaded, onFilesLoaded }: Props) {
@@ -28,9 +40,9 @@ export default function UploadPanel({ onUploaded, onFilesLoaded }: Props) {
     try {
       const res = await listFiles();
       setFiles(res.files);
-      onFilesLoaded?.(res.files.length);
+      if (onFilesLoaded) onFilesLoaded(res.files.length);
     } catch {
-      // silently ignore
+      // Sessizce yoksay
     }
   }
 
@@ -46,9 +58,11 @@ export default function UploadPanel({ onUploaded, onFilesLoaded }: Props) {
       setUploadMsg('Sadece PDF dosyaları kabul edilir.');
       return;
     }
+
     setUploading(true);
     setUploadMsg('');
     setUploadError(false);
+
     try {
       await uploadPDFs(arr);
       setUploadMsg(`✓ ${arr.length} dosya yüklendi`);
@@ -77,7 +91,7 @@ export default function UploadPanel({ onUploaded, onFilesLoaded }: Props) {
   }
 
   async function handleClearAll() {
-    if (!confirm(`${files.length} dosyanın tamamı silinsin mi?`)) return;
+    if (!window.confirm(`${files.length} dosyanın tamamı silinsin mi?`)) return;
     setClearingAll(true);
     try {
       await Promise.all(files.map((f) => deleteFile(f)));
@@ -123,8 +137,10 @@ export default function UploadPanel({ onUploaded, onFilesLoaded }: Props) {
       {files.length > 0 && (
         <div className="file-list-section">
           <div className="file-list-header">
-            <span className="file-count-badge">{files.length} belge yüklendi</span>
-            {files.length > 3 && (
+            <span className="file-count-badge">
+              {files.length} belge yüklendi
+            </span>
+            {files.length > 0 && (
               <button
                 className="btn-clear-all"
                 onClick={handleClearAll}
@@ -138,8 +154,12 @@ export default function UploadPanel({ onUploaded, onFilesLoaded }: Props) {
           <div className="file-list">
             {files.map((f, i) => (
               <div key={f} className="file-card">
-                <span>📄</span>
-                <span className="file-card-name">{cleanFilename(f, i)}</span>
+                <span style={{ filter: 'grayscale(100%) opacity(70%)' }}>
+                  📄
+                </span>
+                <span className="file-card-name" title={f}>
+                  {cleanFilename(f, i)}
+                </span>
                 <button
                   className="file-card-delete"
                   onClick={() => handleDelete(f)}

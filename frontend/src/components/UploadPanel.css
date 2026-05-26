@@ -1,105 +1,146 @@
+/* ── Ana Kapsayıcı ── */
 .upload-panel-wrapper {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-  overflow: visible;
+  gap: 16px;
+  width: 100%;
 }
 
-/* ── drop zone ── */
+/* ── Yükleme Alanı (Drop Zone) ── */
 .upload-drop-zone {
-  border: 2px dashed #aab;
+  border: 2px dashed #94a3b8;
   border-radius: 12px;
-  padding: 20px;
+  padding: 24px;
   text-align: center;
   cursor: pointer;
-  background: #fff;
-  transition: border-color 0.2s, background 0.2s;
-  font-size: 0.95rem;
-  color: #555;
+  background: #f8fafc;
+  transition: all 0.2s ease-in-out;
+  color: #475569;
 }
-.upload-drop-zone:hover  { border-color: #4a90e2; background: #f0f6ff; }
-.upload-drop-zone.done   { border-color: #3cb371; background: #f0fff4; color: #2e7d52; }
-.upload-drop-zone.error  { border-color: #e05252; background: #fff0f0; color: #c0392b; }
-.upload-drop-zone.loading { cursor: default; opacity: 0.7; }
+.upload-drop-zone:hover {
+  border-color: #3b82f6;
+  background: #eff6ff;
+}
+.upload-drop-zone.done {
+  border-color: #10b981;
+  background: #ecfdf5;
+  color: #047857;
+}
+.upload-drop-zone.error {
+  border-color: #ef4444;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+.upload-drop-zone.loading {
+  cursor: wait;
+  opacity: 0.7;
+}
 
 .upload-msg {
   display: block;
-  margin-top: 6px;
-  font-size: 0.85rem;
+  margin-top: 8px;
+  font-size: 0.9rem;
+  font-weight: 500;
 }
 
-/* ── file list section ── */
+/* ── Dosya Listesi Bölümü ── */
 .file-list-section {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  min-width: 0;
+  width: 100%;
 }
 
 .file-list-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  margin-bottom: 12px;
 }
 
+/* "19 belge yüklendi" etiketi */
 .file-count-badge {
-  font-size: 0.78rem;
+  font-size: 0.85rem;
   font-weight: 600;
-  color: #4a6fa5;
-  background: #e8f0fb;
+  color: #1e40af;
+  background: #dbeafe;
   border-radius: 20px;
-  padding: 3px 10px;
+  padding: 6px 12px;
 }
 
+/* "Tümünü Temizle" butonu */
 .btn-clear-all {
-  font-size: 0.75rem;
-  color: #c0392b;
-  background: none;
-  border: 1px solid #e8c0c0;
+  font-size: 0.85rem;
+  color: #ef4444;
+  background: transparent;
+  border: 1px solid #fca5a5;
   border-radius: 20px;
-  padding: 3px 10px;
+  padding: 6px 16px;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
+  transition: all 0.2s;
 }
-.btn-clear-all:hover    { background: #fdecea; border-color: #c0392b; }
-.btn-clear-all:disabled { opacity: 0.45; cursor: default; }
+.btn-clear-all:hover {
+  background: #fef2f2;
+  border-color: #ef4444;
+}
+.btn-clear-all:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 
-/* ── wrap card grid ── */
+/* ── Yatay Izgara (Wrap Grid) ── */
 .file-list {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 4px;
+  flex-direction: row;
+  flex-wrap: wrap; /* Ekrana sığmazsa alt satıra geçer */
+  gap: 12px;
+  width: 100%;
 }
 
+/* ── Hap (Pill) Tasarımlı Dosya Kartı ── */
 .file-card {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  background: #f5f5f5;
-  border-radius: 6px;
-  padding: 4px 8px;
-  font-size: 12px;
+  gap: 8px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 24px; /* Köşeleri yuvarlatıp hap şekli verir */
+  padding: 6px 6px 6px 12px; /* Sağ tarafta buton için daha az boşluk */
+  font-size: 13px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.file-card:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
 .file-card-name {
-  color: #333;
-  font-weight: 500;
+  color: #334155;
+  font-weight: 600; /* İsimleri biraz daha belirgin yaptık */
   white-space: nowrap;
 }
 
+/* "Sil" Butonu (Kırmızı küçük kutu) */
 .file-card-delete {
-  padding: 1px 7px;
-  background: #c0392b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px;
+  background: #ef4444;
   border: none;
-  border-radius: 20px;
+  border-radius: 16px; /* Kartın içine oturan yuvarlak hatlı buton */
   cursor: pointer;
   color: #fff;
   font-size: 11px;
   font-weight: 600;
-  transition: background 0.15s;
+  transition: background 0.2s;
 }
-.file-card-delete:hover    { background: #a93226; }
-.file-card-delete:disabled { opacity: 0.45; cursor: default; }
+.file-card-delete:hover {
+  background: #dc2626;
+}
+.file-card-delete:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
