@@ -3,6 +3,7 @@ fastapi
 uvicorn
 langchain
 langchain-anthropic
+langchain-community
 langchain-huggingface
 sentence-transformers
 langchain-chroma
