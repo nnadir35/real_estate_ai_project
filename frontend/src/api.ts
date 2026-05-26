@@ -16,6 +16,15 @@ export interface ChatResponse {
   sources: Source[]
 }
 
+async function extractError(res: Response): Promise<string> {
+  try {
+    const json = await res.json()
+    return json?.detail ?? JSON.stringify(json)
+  } catch {
+    return await res.text() || `Sunucu hatası (${res.status})`
+  }
+}
+
 export async function sendChat(
   question: string,
   sessionId: string,
@@ -25,14 +34,32 @@ export async function sendChat(
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ question, session_id: sessionId }),
   })
-  if (!res.ok) throw new Error(await res.text())
+  if (!res.ok) throw new Error(await extractError(res))
   return res.json()
 }
 
-export async function uploadPDF(file: File): Promise<{ chunks_indexed: number }> {
+export interface UploadResult {
+  filename: string
+  pages: number
+  chunks_indexed: number
+  status: string
+}
+
+export async function uploadPDFs(files: File[]): Promise<UploadResult[]> {
   const form = new FormData()
-  form.append('file', file)
+  for (const file of files) form.append('files', file)
   const res = await fetch(`${BASE}/upload`, { method: 'POST', body: form })
-  if (!res.ok) throw new Error(await res.text())
+  if (!res.ok) throw new Error(await extractError(res))
   return res.json()
+}
+
+export async function listFiles(): Promise<{ files: string[] }> {
+  const res = await fetch(`${BASE}/files`)
+  if (!res.ok) throw new Error(await extractError(res))
+  return res.json()
+}
+
+export async function deleteFile(filename: string): Promise<void> {
+  const res = await fetch(`${BASE}/files/${encodeURIComponent(filename)}`, { method: 'DELETE' })
+  if (!res.ok) throw new Error(await extractError(res))
 }

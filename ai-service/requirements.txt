@@ -3,7 +3,8 @@ fastapi
 uvicorn
 langchain
 langchain-anthropic
-langchain-openai
+langchain-huggingface
+sentence-transformers
 langchain-chroma
 chromadb
 pypdf

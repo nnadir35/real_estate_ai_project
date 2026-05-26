@@ -7,8 +7,8 @@ from pydantic import BaseModel
 from anthropic import Anthropic
 
 from langchain_community.document_loaders import PyPDFLoader
-from langchain.text_splitter import RecursiveCharacterTextSplitter
-from langchain_openai import OpenAIEmbeddings
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_chroma import Chroma
 
 load_dotenv()
@@ -18,9 +18,8 @@ app = FastAPI(title="Emlak RAG AI Service")
 CHROMA_DIR = "./chroma_db"
 COLLECTION_NAME = "emlak_docs"
 
-embeddings = OpenAIEmbeddings(
-    model="text-embedding-3-small",
-    api_key=os.getenv("OPENAI_API_KEY"),
+embeddings = HuggingFaceEmbeddings(
+    model_name="sentence-transformers/paraphrase-multilingual-mpnet-base-v2"
 )
 
 vectorstore = Chroma(
@@ -56,40 +55,63 @@ async def health():
 
 
 @app.post("/upload")
-async def upload(file: UploadFile = File(...)):
-    if not file.filename.endswith(".pdf"):
-        raise HTTPException(status_code=400, detail="Only PDF files are accepted.")
+async def upload(files: list[UploadFile] = File(...)):
+    results = []
+    for file in files:
+        if not file.filename.endswith(".pdf"):
+            raise HTTPException(status_code=400, detail=f"{file.filename}: Only PDF files are accepted.")
 
-    contents = await file.read()
+        contents = await file.read()
 
-    # PyPDFLoader dosya yolu ister, geçici dosyaya yazıyoruz
-    with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as tmp:
-        tmp.write(contents)
-        tmp_path = tmp.name
+        with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as tmp:
+            tmp.write(contents)
+            tmp_path = tmp.name
 
-    try:
-        loader = PyPDFLoader(tmp_path)
-        pages = loader.load()
-    finally:
-        os.unlink(tmp_path)
+        try:
+            loader = PyPDFLoader(tmp_path)
+            pages = loader.load()
+        finally:
+            os.unlink(tmp_path)
 
-    if not pages:
-        raise HTTPException(status_code=422, detail="No text could be extracted from the PDF.")
+        if not pages:
+            raise HTTPException(status_code=422, detail=f"{file.filename}: No text could be extracted.")
 
-    chunks = text_splitter.split_documents(pages)
+        chunks = text_splitter.split_documents(pages)
+        for chunk in chunks:
+            chunk.metadata["source_file"] = file.filename
 
-    # Metadata'ya kaynak dosya adını ekle
-    for chunk in chunks:
-        chunk.metadata["source_file"] = file.filename
+        vectorstore.add_documents(chunks)
+        results.append({
+            "filename": file.filename,
+            "pages": len(pages),
+            "chunks_indexed": len(chunks),
+            "status": "ok",
+        })
 
-    vectorstore.add_documents(chunks)
+    return results
 
-    return {
-        "filename": file.filename,
-        "pages": len(pages),
-        "chunks_indexed": len(chunks),
-        "status": "ok",
-    }
+
+@app.get("/files")
+async def list_files():
+    collection = vectorstore._collection
+    data = collection.get(include=["metadatas"])
+    filenames = sorted({m.get("source_file", "unknown") for m in data["metadatas"] if m})
+    return {"files": filenames}
+
+
+@app.delete("/files/{filename:path}")
+async def delete_file(filename: str):
+    collection = vectorstore._collection
+    data = collection.get(include=["metadatas"])
+    ids_to_delete = [
+        doc_id
+        for doc_id, meta in zip(data["ids"], data["metadatas"])
+        if meta.get("source_file") == filename
+    ]
+    if not ids_to_delete:
+        raise HTTPException(status_code=404, detail=f"{filename} not found in index.")
+    collection.delete(ids=ids_to_delete)
+    return {"deleted": filename, "chunks_removed": len(ids_to_delete)}
 
 
 @app.post("/chat")
@@ -122,7 +144,7 @@ async def chat(request: ChatRequest):
 
     # 4. Claude'a gönder
     response = anthropic_client.messages.create(
-        model="claude-sonnet-4-20250514",
+        model="claude-sonnet-4-5",
         max_tokens=1024,
         system=SYSTEM_PROMPT,
         messages=messages_to_send,

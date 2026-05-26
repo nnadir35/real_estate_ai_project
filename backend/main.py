@@ -31,14 +31,17 @@ async def health():
 
 
 @app.post("/upload")
-async def upload(file: UploadFile = File(...)):
-    contents = await file.read()
+async def upload(files: list[UploadFile] = File(...)):
+    file_tuples = []
+    for f in files:
+        contents = await f.read()
+        file_tuples.append(("files", (f.filename, contents, f.content_type)))
 
-    async with httpx.AsyncClient(timeout=60.0) as client:
-        response = await client.post(
-            f"{AI_SERVICE_URL}/upload",
-            files={"file": (file.filename, contents, file.content_type)},
-        )
+    try:
+        async with httpx.AsyncClient(timeout=120.0) as client:
+            response = await client.post(f"{AI_SERVICE_URL}/upload", files=file_tuples)
+    except httpx.RequestError:
+        raise HTTPException(status_code=503, detail="AI servisi şu anda erişilemiyor. Lütfen tekrar deneyin.")
 
     if response.status_code != 200:
         raise HTTPException(status_code=response.status_code, detail=response.text)
@@ -46,13 +49,40 @@ async def upload(file: UploadFile = File(...)):
     return response.json()
 
 
+@app.get("/files")
+async def list_files():
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            response = await client.get(f"{AI_SERVICE_URL}/files")
+    except httpx.RequestError:
+        raise HTTPException(status_code=503, detail="AI servisi şu anda erişilemiyor.")
+    if response.status_code != 200:
+        raise HTTPException(status_code=response.status_code, detail=response.text)
+    return response.json()
+
+
+@app.delete("/files/{filename:path}")
+async def delete_file(filename: str):
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            response = await client.delete(f"{AI_SERVICE_URL}/files/{filename}")
+    except httpx.RequestError:
+        raise HTTPException(status_code=503, detail="AI servisi şu anda erişilemiyor.")
+    if response.status_code != 200:
+        raise HTTPException(status_code=response.status_code, detail=response.text)
+    return response.json()
+
+
 @app.post("/chat")
 async def chat(request: ChatRequest):
-    async with httpx.AsyncClient(timeout=60.0) as client:
-        response = await client.post(
-            f"{AI_SERVICE_URL}/chat",
-            json={"question": request.question, "session_id": request.session_id},
-        )
+    try:
+        async with httpx.AsyncClient(timeout=60.0) as client:
+            response = await client.post(
+                f"{AI_SERVICE_URL}/chat",
+                json={"question": request.question, "session_id": request.session_id},
+            )
+    except httpx.RequestError:
+        raise HTTPException(status_code=503, detail="AI servisi şu anda erişilemiyor. Lütfen tekrar deneyin.")
 
     if response.status_code != 200:
         raise HTTPException(status_code=response.status_code, detail=response.text)

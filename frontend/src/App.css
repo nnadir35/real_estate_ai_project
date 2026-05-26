@@ -16,5 +16,15 @@
   flex-direction: column;
   gap: 16px;
   flex: 1;
+  min-height: 0;
   overflow: hidden;
+}
+
+.app-main > :first-child {
+  flex-shrink: 0;
+}
+
+.app-main > :last-child {
+  flex: 1;
+  min-height: 0;
 }
