@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import ReactMarkdown from 'react-markdown'
 import { sendChat, Message, Source } from '../api'
 import './ChatWindow.css'
 
@@ -59,7 +60,9 @@ export default function ChatWindow() {
 
         {messages.map((msg, i) => (
           <div key={i} className={`chat-bubble ${msg.role}`}>
-            <p>{msg.content}</p>
+            {msg.role === 'assistant'
+              ? <ReactMarkdown>{msg.content}</ReactMarkdown>
+              : <p>{msg.content}</p>}
           </div>
         ))}
 
