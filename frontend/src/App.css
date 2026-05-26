@@ -1,0 +1,20 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 860px;
+  height: 100vh;
+  padding: 24px 16px;
+  gap: 16px;
+}
+
+.app-header h1 { font-size: 1.5rem; }
+.app-header p  { font-size: 0.9rem; color: #666; margin-top: 4px; }
+
+.app-main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+  overflow: hidden;
+}

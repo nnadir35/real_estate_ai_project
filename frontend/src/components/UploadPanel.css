@@ -1,0 +1,18 @@
+.upload-panel {
+  border: 2px dashed #aab;
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+  background: #fff;
+  transition: border-color 0.2s, background 0.2s;
+  font-size: 0.95rem;
+  color: #555;
+}
+
+.upload-panel:hover  { border-color: #4a90e2; background: #f0f6ff; }
+.upload-panel.done   { border-color: #3cb371; background: #f0fff4; color: #2e7d52; }
+.upload-panel.error  { border-color: #e05252; background: #fff0f0; color: #c0392b; }
+.upload-panel.loading { cursor: default; opacity: 0.7; }
+
+.upload-msg { display: block; margin-top: 6px; font-size: 0.85rem; }
