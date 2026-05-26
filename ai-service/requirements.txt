@@ -1,0 +1,11 @@
+anthropic
+fastapi
+uvicorn
+langchain
+langchain-anthropic
+langchain-openai
+langchain-chroma
+chromadb
+pypdf
+python-multipart
+python-dotenv
