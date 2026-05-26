@@ -1,0 +1,21 @@
+.customer-view {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 760px;
+  height: 100vh;
+  padding: 24px 16px;
+  gap: 16px;
+}
+
+.customer-header h1 {
+  font-size: 1.4rem;
+  color: #1a1a2e;
+}
+
+.customer-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}

@@ -8,11 +8,8 @@ interface ChatMessage extends Message {
   sources?: Source[]
 }
 
-interface Props {
-  enabled: boolean
-}
-
-export default function ChatWindow({ enabled }: Props) {
+export default function ChatWindow() {
+  const enabled = true
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
@@ -57,11 +54,7 @@ export default function ChatWindow({ enabled }: Props) {
     <div className="chat-window">
       <div className="chat-messages">
         {messages.length === 0 && (
-          <p className="chat-placeholder">
-            {enabled
-              ? 'Belge yüklendi. Sorunuzu yazın...'
-              : 'Önce bir PDF belgesi yükleyin.'}
-          </p>
+          <p className="chat-placeholder">Sorunuzu yazın...</p>
         )}
 
         {messages.map((msg, i) => (
@@ -92,7 +85,7 @@ export default function ChatWindow({ enabled }: Props) {
         <textarea
           className="chat-input"
           rows={2}
-          placeholder={enabled ? 'Sorunuzu yazın...' : 'Önce PDF yükleyin'}
+          placeholder="Sorunuzu yazın..."
           disabled={!enabled || loading}
           value={input}
           onChange={(e) => setInput(e.target.value)}
