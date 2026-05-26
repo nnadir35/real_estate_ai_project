@@ -2,7 +2,7 @@
 
 ## Stack
 
-- Backend: NestJS + TypeScript (port 3000)
+- Backend: Python FastAPI (port 3000)
 - AI Layer: Python FastAPI + LangChain (port 8000)
 - Vector DB: ChromaDB
 - LLM: Claude API (claude-sonnet-4-20250514)

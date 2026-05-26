@@ -41,6 +41,9 @@ SYSTEM_PROMPT = (
     "Bilmiyorsan 'Bu konuda bilgim yok' de."
 )
 
+# session_id → [{"role": "user"|"assistant", "content": str}, ...]
+conversation_history: dict[str, list[dict]] = {}
+
 
 class ChatRequest(BaseModel):
     question: str
@@ -110,17 +113,27 @@ async def chat(request: ChatRequest):
         f"SORU: {request.question}"
     )
 
-    # 3. Claude'a gönder
+    # 3. Oturum geçmişini al; yeni kullanıcı mesajını ekle
+    history = conversation_history.setdefault(request.session_id, [])
+    history.append({"role": "user", "content": user_message})
+
+    # Son 6 mesajı (3 tur) Claude'a gönder
+    messages_to_send = history[-6:]
+
+    # 4. Claude'a gönder
     response = anthropic_client.messages.create(
         model="claude-sonnet-4-20250514",
         max_tokens=1024,
         system=SYSTEM_PROMPT,
-        messages=[{"role": "user", "content": user_message}],
+        messages=messages_to_send,
     )
 
     answer = response.content[0].text
 
-    # 4. Kaynak belge bilgilerini topla (tekrar eden dosyaları filtrele)
+    # Asistan yanıtını geçmişe ekle
+    history.append({"role": "assistant", "content": answer})
+
+    # 5. Kaynak belge bilgilerini topla (tekrar eden dosyaları filtrele)
     seen = set()
     sources = []
     for doc in results:
