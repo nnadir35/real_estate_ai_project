@@ -17,7 +17,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-AI_SERVICE_URL = os.getenv("AI_SERVICE_URL", "https://emlak-ai-service-591055704675.europe-west1.run.app")
+AI_SERVICE_URL = "https://emlak-ai-service-591055704675.europe-west1.run.app"
 
 
 class ChatRequest(BaseModel):
