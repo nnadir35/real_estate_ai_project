@@ -18,6 +18,7 @@ app.add_middleware(
 )
 
 AI_SERVICE_URL = os.getenv("AI_SERVICE_URL", "http://localhost:8000")
+PORT = int(os.getenv("PORT", 3000))
 
 
 class ChatRequest(BaseModel):
