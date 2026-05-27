@@ -1,4 +1,5 @@
-const BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000'
+/// <reference types="vite/client" />
+const BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 export interface Message {
   role: 'user' | 'assistant'
