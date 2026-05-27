@@ -133,15 +133,22 @@ def extract_listing_type(text: str) -> str | None:
 CHROMA_DIR = "./chroma_db"
 COLLECTION_NAME = "emlak_docs"
 
-embeddings = HuggingFaceEmbeddings(
-    model_name="sentence-transformers/paraphrase-multilingual-mpnet-base-v2"
-)
+_embeddings = None
+_vectorstore = None
 
-vectorstore = Chroma(
-    collection_name=COLLECTION_NAME,
-    embedding_function=embeddings,
-    persist_directory=CHROMA_DIR,
-)
+
+def get_vectorstore() -> Chroma:
+    global _embeddings, _vectorstore
+    if _vectorstore is None:
+        _embeddings = HuggingFaceEmbeddings(
+            model_name="sentence-transformers/paraphrase-multilingual-mpnet-base-v2"
+        )
+        _vectorstore = Chroma(
+            collection_name=COLLECTION_NAME,
+            embedding_function=_embeddings,
+            persist_directory=CHROMA_DIR,
+        )
+    return _vectorstore
 
 text_splitter = RecursiveCharacterTextSplitter(
     chunk_size=1000,
@@ -213,7 +220,7 @@ async def upload(files: list[UploadFile] = File(...)):
             if doc_type:
                 chunk.metadata["type"] = doc_type
 
-        vectorstore.add_documents(chunks)
+        get_vectorstore().add_documents(chunks)
         results.append({
             "filename": file.filename,
             "pages": len(pages),
@@ -226,7 +233,7 @@ async def upload(files: list[UploadFile] = File(...)):
 
 @app.get("/files")
 async def list_files():
-    collection = vectorstore._collection
+    collection = get_vectorstore()._collection
     data = collection.get(include=["metadatas"])
     filenames = sorted({m.get("source_file", "unknown") for m in data["metadatas"] if m})
     return {"files": filenames}
@@ -234,7 +241,7 @@ async def list_files():
 
 @app.delete("/files/{filename:path}")
 async def delete_file(filename: str):
-    collection = vectorstore._collection
+    collection = get_vectorstore()._collection
     data = collection.get(include=["metadatas"])
     ids_to_delete = [
         doc_id
@@ -263,7 +270,7 @@ async def chat(request: ChatRequest):
 
     k = 10 if chroma_filter else 6
 
-    results = vectorstore.similarity_search(
+    results = get_vectorstore().similarity_search(
         request.question,
         k=k,
         filter=chroma_filter,
