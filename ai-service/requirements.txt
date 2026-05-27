@@ -4,6 +4,7 @@ uvicorn
 langchain
 langchain-anthropic
 langchain-community
+langchain-openai
 langchain-huggingface
 sentence-transformers
 langchain-chroma
