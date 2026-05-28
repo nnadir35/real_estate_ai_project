@@ -276,7 +276,7 @@ async def chat(request: ChatRequest):
 
     if not results:
         return {
-            "answer": "Bu konuda bilgim yok",
+            "answer": "I don't have information about that in our portfolio.",
             "session_id": request.session_id,
             "sources": [],
         }
