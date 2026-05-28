@@ -285,9 +285,9 @@ async def chat(request: ChatRequest):
     context = "\n\n---\n\n".join(doc.page_content for doc in results)
 
     user_message = (
-        f"Aşağıdaki belgelerden yararlanarak soruyu yanıtla.\n\n"
-        f"BELGELER:\n{context}\n\n"
-        f"SORU: {request.question}"
+        f"Answer the question using the documents below.\n\n"
+        f"DOCUMENTS:\n{context}\n\n"
+        f"QUESTION: {request.question}"
     )
 
     # 3. Oturum geçmişini al; yeni kullanıcı mesajını ekle
