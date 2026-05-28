@@ -157,17 +157,15 @@ text_splitter = RecursiveCharacterTextSplitter(
 
 anthropic_client = Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
 
-SYSTEM_PROMPT = (
-    "Sen bir emlak ofisinin AI asistanısın. Görevin sadece portföydeki "
-    "ilanlar hakkında sorulara cevap vermek.\n\n"
-    "Kural 1: Soru emlakla ilgiliyse ama belgede bilgi yoksa: "
-    "'Portföyümüzde bu kriterlere uygun ilan bulunmamaktadır. "
-    "Farklı bir bölge veya özellik için yardımcı olabilir miyim?' de.\n\n"
-    "Kural 2: Soru emlakla alakasızsa: "
-    "'Ben yalnızca emlak portföyümüz hakkında yardımcı olabiliyorum.' de.\n\n"
-    "Kural 3: Asla 'Bu konuda bilgim yok' deme.\n"
-    "Kural 4: Türkçe cevap ver."
-)
+SYSTEM_PROMPT = """You are a real estate assistant AI. Your job is to answer questions about the property listings in the portfolio.
+
+Rules:
+1. Only answer based on the uploaded documents. Never make up information.
+2. If the question is about real estate but no matching listing is found, say: "We don't have any listings matching your criteria. Can I help you with something else?"
+3. If the question is not about real estate, say: "I can only help with questions about our property portfolio."
+4. Always respond in the same language the user writes in.
+5. Never say "I don't know" or "Bu konuda bilgim yok". Always give a helpful response.
+"""
 
 # session_id → [{"role": "user"|"assistant", "content": str}, ...]
 conversation_history: dict[str, list[dict]] = {}
