@@ -29,7 +29,7 @@ export default function ChatWindow() {
     } catch (err: unknown) {
       setMessages((prev) => [
         ...prev,
-        { role: 'assistant', content: `Hata: ${err instanceof Error ? err.message : String(err)}` },
+        { role: 'assistant', content: `Error: ${err instanceof Error ? err.message : String(err)}` },
       ])
     } finally {
       setLoading(false)
@@ -51,7 +51,7 @@ export default function ChatWindow() {
             <div className="chat-empty-icon">
               <span className="material-symbols-outlined" style={{ fontSize: 28, fontVariationSettings: "'FILL' 1" }}>auto_awesome</span>
             </div>
-            <p className="chat-empty-text">Sorunuzu yazın, size yardımcı olayım.</p>
+            <p className="chat-empty-text">Type your question and I'll help you.</p>
           </div>
         )}
 
@@ -76,7 +76,7 @@ export default function ChatWindow() {
               <span className="material-symbols-outlined" style={{ fontSize: 16, fontVariationSettings: "'FILL' 1" }}>auto_awesome</span>
             </div>
             <div className="chat-bubble assistant">
-              <p className="chat-typing">Yanıt hazırlanıyor…</p>
+              <p className="chat-typing">Preparing response…</p>
             </div>
           </div>
         )}
@@ -89,7 +89,7 @@ export default function ChatWindow() {
           <input
             className="chat-input"
             type="text"
-            placeholder="Sorunuzu yazın..."
+            placeholder="Type your question..."
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}

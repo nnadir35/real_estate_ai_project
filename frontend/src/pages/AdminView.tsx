@@ -11,7 +11,7 @@ function cleanFilename(raw: string, index: number): string {
   if (name.startsWith('ilan_')) name = name.slice('ilan_'.length)
   name = name.replace(/_referrerPage__2Ftr\.pdf$/i, '')
   name = name.replace(/\.pdf$/i, '')
-  if (!name || /^\d+$/.test(name)) return `İlan #${index + 1}`
+  if (!name || /^\d+$/.test(name)) return `Listing #${index + 1}`
   return name
 }
 
@@ -47,13 +47,13 @@ export default function AdminView() {
 
   async function handleBulkDelete() {
     if (selected.size === 0) return
-    if (!window.confirm(`${selected.size} doküman silinsin mi?`)) return
+    if (!window.confirm(`Delete ${selected.size} document(s)?`)) return
     setBulkDeleting(true)
     try {
       await Promise.all([...selected].map((f) => deleteFile(f)))
       await fetchFiles()
     } catch (err: unknown) {
-      alert(`Silinemedi: ${err instanceof Error ? err.message : String(err)}`)
+      alert(`Could not delete: ${err instanceof Error ? err.message : String(err)}`)
     } finally {
       setBulkDeleting(false)
     }
@@ -66,22 +66,22 @@ export default function AdminView() {
   async function handleFileInput(selected: FileList | null) {
     if (!selected || selected.length === 0) return
     const arr = Array.from(selected).filter((f) => f.name.endsWith('.pdf'))
-    if (arr.length === 0) { setUploadMsg('Sadece PDF dosyaları kabul edilir.'); return }
+    if (arr.length === 0) { setUploadMsg('Only PDF files are accepted.'); return }
 
     setUploading(true)
     setUploadMsg('')
     try {
       const results = await uploadPDFs(arr)
-      const date = new Date().toLocaleDateString('tr-TR')
+      const date = new Date().toLocaleDateString('en-GB')
       setUploadDates((prev) => {
         const next = { ...prev }
         results.forEach((r) => { next[r.filename] = date })
         return next
       })
-      setUploadMsg(`${arr.length} dosya başarıyla yüklendi.`)
+      setUploadMsg(`${arr.length} file(s) uploaded successfully.`)
       await fetchFiles()
     } catch (err: unknown) {
-      setUploadMsg(`Hata: ${err instanceof Error ? err.message : String(err)}`)
+      setUploadMsg(`Error: ${err instanceof Error ? err.message : String(err)}`)
     } finally {
       setUploading(false)
       if (inputRef.current) inputRef.current.value = ''
@@ -89,13 +89,13 @@ export default function AdminView() {
   }
 
   async function handleDelete(filename: string) {
-    if (!window.confirm(`"${cleanFilename(filename, 0)}" silinsin mi?`)) return
+    if (!window.confirm(`Delete "${cleanFilename(filename, 0)}"?`)) return
     setDeletingFile(filename)
     try {
       await deleteFile(filename)
       await fetchFiles()
     } catch (err: unknown) {
-      alert(`Silinemedi: ${err instanceof Error ? err.message : String(err)}`)
+      alert(`Could not delete: ${err instanceof Error ? err.message : String(err)}`)
     } finally {
       setDeletingFile(null)
     }
@@ -111,7 +111,7 @@ export default function AdminView() {
           <div className="admin-page-header">
             <div>
               <h2 className="admin-page-title">Admin Dashboard</h2>
-              <p className="admin-page-sub">Doküman yönetimi ve sistem durumu.</p>
+              <p className="admin-page-sub">Document management and system status.</p>
             </div>
           </div>
 
@@ -122,7 +122,7 @@ export default function AdminView() {
                 <span className="material-symbols-outlined">description</span>
               </div>
               <div>
-                <p className="stat-label">Toplam Doküman</p>
+                <p className="stat-label">Total Documents</p>
                 <p className="stat-value">{files.length}</p>
               </div>
             </div>
@@ -131,7 +131,7 @@ export default function AdminView() {
                 <span className="material-symbols-outlined">query_stats</span>
               </div>
               <div>
-                <p className="stat-label">Sistem Sorguları</p>
+                <p className="stat-label">System Queries</p>
                 <p className="stat-value">—</p>
               </div>
             </div>
@@ -140,8 +140,8 @@ export default function AdminView() {
                 <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
               </div>
               <div>
-                <p className="stat-label">Sistem Durumu</p>
-                <p className="stat-value green">Aktif</p>
+                <p className="stat-label">System Status</p>
+                <p className="stat-value green">Active</p>
               </div>
             </div>
           </div>
@@ -150,7 +150,7 @@ export default function AdminView() {
           <div className="table-card">
             <div className="table-header">
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <h3 className="table-title">Yüklenen Dokümanlar</h3>
+                <h3 className="table-title">Uploaded Documents</h3>
                 {selected.size > 0 && (
                   <button
                     className="btn-danger"
@@ -158,7 +158,7 @@ export default function AdminView() {
                     disabled={bulkDeleting}
                   >
                     <span className="material-symbols-outlined" style={{ fontSize: 16 }}>delete</span>
-                    <span>{bulkDeleting ? 'Siliniyor…' : `${selected.size} Seçiliyi Sil`}</span>
+                    <span>{bulkDeleting ? 'Deleting…' : `Delete ${selected.size} Selected`}</span>
                   </button>
                 )}
               </div>
@@ -178,7 +178,7 @@ export default function AdminView() {
                   disabled={uploading}
                 >
                   <span className="material-symbols-outlined" style={{ fontSize: 18 }}>add</span>
-                  <span>{uploading ? 'Yükleniyor…' : 'Doküman Ekle'}</span>
+                  <span>{uploading ? 'Uploading…' : 'Add Document'}</span>
                 </button>
               </div>
             </div>
@@ -195,17 +195,17 @@ export default function AdminView() {
                         onChange={toggleSelectAll}
                       />
                     </th>
-                    <th>Doküman ID</th>
-                    <th>Yüklenme Tarihi</th>
-                    <th>Durum</th>
-                    <th className="text-right">İşlemler</th>
+                    <th>Document ID</th>
+                    <th>Upload Date</th>
+                    <th>Status</th>
+                    <th className="text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {files.length === 0 ? (
                     <tr>
                       <td colSpan={5} className="table-empty">
-                        Henüz doküman yüklenmemiş.
+                        No documents uploaded yet.
                       </td>
                     </tr>
                   ) : (
@@ -222,14 +222,14 @@ export default function AdminView() {
                         <td className="doc-id">{cleanFilename(f, i)}</td>
                         <td className="doc-meta">{uploadDates[f] ?? '—'}</td>
                         <td>
-                          <span className="badge success">Başarılı</span>
+                          <span className="badge success">Indexed</span>
                         </td>
                         <td className="text-right">
                           <button
                             className="action-btn delete"
                             onClick={() => handleDelete(f)}
                             disabled={deletingFile === f}
-                            title="Sil"
+                            title="Delete"
                           >
                             <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
                               {deletingFile === f ? 'hourglass_empty' : 'delete'}

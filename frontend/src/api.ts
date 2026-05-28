@@ -22,7 +22,7 @@ async function extractError(res: Response): Promise<string> {
     const json = await res.json()
     return json?.detail ?? JSON.stringify(json)
   } catch {
-    return await res.text() || `Sunucu hatası (${res.status})`
+    return await res.text() || `Server error (${res.status})`
   }
 }
 

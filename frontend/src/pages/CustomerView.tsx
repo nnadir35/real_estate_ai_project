@@ -11,8 +11,8 @@ export default function CustomerView() {
         <TopBar section="Workspace" label="Assistant" />
         <div className="customer-body">
           <div className="customer-hero">
-            <h2 className="customer-title">Merhaba! Size nasıl yardımcı olabilirim?</h2>
-            <p className="customer-sub">Portföydeki ilanlar hakkında sorularınızı yanıtlayayım.</p>
+            <h2 className="customer-title">Hello! How can I help you today?</h2>
+            <p className="customer-sub">Ask me anything about the listings in our portfolio.</p>
           </div>
           <div className="customer-chat-area">
             <ChatWindow />
