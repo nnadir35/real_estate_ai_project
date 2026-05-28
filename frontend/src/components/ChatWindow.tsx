@@ -6,7 +6,9 @@ import './ChatWindow.css'
 const SESSION_ID = crypto.randomUUID()
 
 export default function ChatWindow() {
-  const [messages, setMessages] = useState<Message[]>([])
+  const [messages, setMessages] = useState<Message[]>([
+    { role: 'assistant', content: "Hello! I'm your real estate assistant. I can help you find properties from our portfolio. What are you looking for?" },
+  ])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const bottomRef = useRef<HTMLDivElement>(null)
@@ -46,15 +48,6 @@ export default function ChatWindow() {
   return (
     <div className="chat-root">
       <div className="chat-messages">
-        {messages.length === 0 && (
-          <div className="chat-empty">
-            <div className="chat-empty-icon">
-              <span className="material-symbols-outlined" style={{ fontSize: 28, fontVariationSettings: "'FILL' 1" }}>auto_awesome</span>
-            </div>
-            <p className="chat-empty-text">Type your question and I'll help you.</p>
-          </div>
-        )}
-
         {messages.map((msg, i) => (
           <div key={i} className={`chat-bubble-row ${msg.role}`}>
             {msg.role === 'assistant' && (

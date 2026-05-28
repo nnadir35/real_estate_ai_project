@@ -162,8 +162,6 @@ SYSTEM_PROMPT = """You are a real estate assistant. You only answer questions ba
 If no relevant documents are found, say exactly: 'I don't have any listings matching your criteria in our portfolio. Feel free to ask about other properties!'
 Never make up property information."""
 
-WELCOME_MESSAGE = "Hello! I'm your real estate assistant. I can help you find properties from our portfolio. What are you looking for?"
-
 # session_id → [{"role": "user"|"assistant", "content": str}, ...]
 conversation_history: dict[str, list[dict]] = {}
 
@@ -176,14 +174,6 @@ class ChatRequest(BaseModel):
 @app.get("/health")
 async def health():
     return {"status": "ok"}
-
-
-@app.get("/chat/init/{session_id}")
-async def chat_init(session_id: str):
-    history = conversation_history.setdefault(session_id, [])
-    if not history:
-        history.append({"role": "assistant", "content": WELCOME_MESSAGE})
-    return {"answer": WELCOME_MESSAGE, "session_id": session_id}
 
 
 @app.post("/upload")
