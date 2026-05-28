@@ -141,7 +141,8 @@ def get_vectorstore() -> Chroma:
     global _embeddings, _vectorstore
     if _vectorstore is None:
         _embeddings = HuggingFaceEmbeddings(
-            model_name="sentence-transformers/paraphrase-multilingual-mpnet-base-v2"
+            model_name="intfloat/multilingual-e5-large",
+            encode_kwargs={"normalize_embeddings": True}
         )
         _vectorstore = Chroma(
             collection_name=COLLECTION_NAME,
@@ -210,6 +211,7 @@ async def upload(files: list[UploadFile] = File(...)):
         doc_type = extract_listing_type(full_text)
 
         for chunk in chunks:
+            chunk.page_content = "passage: " + chunk.page_content
             chunk.metadata["source_file"] = file.filename
             if doc_city:
                 chunk.metadata["city"] = doc_city
@@ -269,7 +271,7 @@ async def chat(request: ChatRequest):
     k = 10 if chroma_filter else 6
 
     results = get_vectorstore().similarity_search(
-        request.question,
+        "query: " + request.question,
         k=k,
         filter=chroma_filter,
     )
