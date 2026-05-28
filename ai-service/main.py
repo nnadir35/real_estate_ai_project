@@ -162,12 +162,7 @@ SYSTEM_PROMPT = """You are a real estate assistant. You only answer questions ba
 If no relevant documents are found, say exactly: 'I don't have any listings matching your criteria in our portfolio. Feel free to ask about other properties!'
 Never make up property information."""
 
-GREETING_KEYWORDS = {"hi", "hello", "hey", "merhaba", "selam", "hola", "salut", "ciao", "howdy", "greetings"}
-
-
-def is_greeting(text: str) -> bool:
-    normalized = text.strip().lower().rstrip("!.,")
-    return normalized in GREETING_KEYWORDS
+WELCOME_MESSAGE = "Hello! I'm your real estate assistant. I can help you find properties from our portfolio. What are you looking for?"
 
 # session_id → [{"role": "user"|"assistant", "content": str}, ...]
 conversation_history: dict[str, list[dict]] = {}
@@ -181,6 +176,14 @@ class ChatRequest(BaseModel):
 @app.get("/health")
 async def health():
     return {"status": "ok"}
+
+
+@app.get("/chat/init/{session_id}")
+async def chat_init(session_id: str):
+    history = conversation_history.setdefault(session_id, [])
+    if not history:
+        history.append({"role": "assistant", "content": WELCOME_MESSAGE})
+    return {"answer": WELCOME_MESSAGE, "session_id": session_id}
 
 
 @app.post("/upload")
@@ -258,13 +261,6 @@ async def delete_file(filename: str):
 @app.post("/chat")
 async def chat(request: ChatRequest):
     history = conversation_history.setdefault(request.session_id, [])
-
-    # Return hardcoded welcome for first-message greetings
-    if not history and is_greeting(request.question):
-        welcome = "Hello! I'm your real estate assistant. I can help you find properties from our portfolio. What are you looking for?"
-        history.append({"role": "user", "content": request.question})
-        history.append({"role": "assistant", "content": welcome})
-        return {"answer": welcome, "session_id": request.session_id, "sources": []}
 
     # 1. Detect city/district in question for metadata filtering
     question_city = extract_city(request.question)
