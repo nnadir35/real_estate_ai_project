@@ -158,15 +158,16 @@ text_splitter = RecursiveCharacterTextSplitter(
 
 anthropic_client = Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
 
-SYSTEM_PROMPT = """You are a real estate assistant AI. Your job is to answer questions about the property listings in the portfolio.
+SYSTEM_PROMPT = """You are a real estate assistant. You only answer questions based on the property documents provided to you.
+If no relevant documents are found, say exactly: 'I don't have any listings matching your criteria in our portfolio. Feel free to ask about other properties!'
+Never make up property information."""
 
-Rules:
-1. Only answer based on the uploaded documents. Never make up information.
-2. If the question is about real estate but no matching listing is found, say: "We don't have any listings matching your criteria. Can I help you with something else?"
-3. If the question is not about real estate, say: "I can only help with questions about our property portfolio."
-4. Always respond in the same language the user writes in.
-5. Never say "I don't know" or "Bu konuda bilgim yok". Always give a helpful response.
-"""
+GREETING_KEYWORDS = {"hi", "hello", "hey", "merhaba", "selam", "hola", "salut", "ciao", "howdy", "greetings"}
+
+
+def is_greeting(text: str) -> bool:
+    normalized = text.strip().lower().rstrip("!.,")
+    return normalized in GREETING_KEYWORDS
 
 # session_id → [{"role": "user"|"assistant", "content": str}, ...]
 conversation_history: dict[str, list[dict]] = {}
@@ -256,6 +257,15 @@ async def delete_file(filename: str):
 
 @app.post("/chat")
 async def chat(request: ChatRequest):
+    history = conversation_history.setdefault(request.session_id, [])
+
+    # Return hardcoded welcome for first-message greetings
+    if not history and is_greeting(request.question):
+        welcome = "Hello! I'm your real estate assistant. I can help you find properties from our portfolio. What are you looking for?"
+        history.append({"role": "user", "content": request.question})
+        history.append({"role": "assistant", "content": welcome})
+        return {"answer": welcome, "session_id": request.session_id, "sources": []}
+
     # 1. Detect city/district in question for metadata filtering
     question_city = extract_city(request.question)
     question_district = extract_district(request.question)
@@ -292,8 +302,7 @@ async def chat(request: ChatRequest):
         f"QUESTION: {request.question}"
     )
 
-    # 3. Oturum geçmişini al; yeni kullanıcı mesajını ekle
-    history = conversation_history.setdefault(request.session_id, [])
+    # 3. Append user message to session history
     history.append({"role": "user", "content": user_message})
 
     # Son 6 mesajı (3 tur) Claude'a gönder
