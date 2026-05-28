@@ -4,8 +4,6 @@ import TopBar from '../components/TopBar'
 import { listFiles, uploadPDFs, deleteFile } from '../api'
 import './AdminView.css'
 
-const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD
-
 function cleanFilename(raw: string, index: number): string {
   const idMatch = raw.match(/P\d+/i)
   if (idMatch) return idMatch[0].toUpperCase()
@@ -17,43 +15,7 @@ function cleanFilename(raw: string, index: number): string {
   return name
 }
 
-function LoginGate({ onAuth }: { onAuth: () => void }) {
-  const [pw, setPw] = useState('')
-  const [error, setError] = useState(false)
-
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    if (pw === ADMIN_PASSWORD) { onAuth() }
-    else { setError(true) }
-  }
-
-  return (
-    <div className="login-screen">
-      <div className="login-card">
-        <div className="login-icon">
-          <span className="material-symbols-outlined" style={{ fontSize: 28 }}>lock</span>
-        </div>
-        <h2 className="login-title">Admin Paneli</h2>
-        <p className="login-sub">Devam etmek için şifrenizi girin.</p>
-        <form className="login-form" onSubmit={handleSubmit}>
-          <input
-            type="password"
-            className={`login-input ${error ? 'error' : ''}`}
-            placeholder="Şifre"
-            value={pw}
-            onChange={(e) => { setPw(e.target.value); setError(false) }}
-            autoFocus
-          />
-          {error && <p className="login-error">Yanlış şifre. Tekrar deneyin.</p>}
-          <button type="submit" className="login-btn">Giriş Yap</button>
-        </form>
-      </div>
-    </div>
-  )
-}
-
 export default function AdminView() {
-  const [authed, setAuthed] = useState(false)
   const [files, setFiles] = useState<string[]>([])
   const [uploadDates, setUploadDates] = useState<Record<string, string>>({})
   const [selected, setSelected] = useState<Set<string>>(new Set())
@@ -98,8 +60,8 @@ export default function AdminView() {
   }
 
   useEffect(() => {
-    if (authed) fetchFiles()
-  }, [authed])
+    fetchFiles()
+  }, [])
 
   async function handleFileInput(selected: FileList | null) {
     if (!selected || selected.length === 0) return
@@ -138,8 +100,6 @@ export default function AdminView() {
       setDeletingFile(null)
     }
   }
-
-  if (!authed) return <LoginGate onAuth={() => setAuthed(true)} />
 
   return (
     <div className="page-shell">
