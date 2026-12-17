@@ -1,38 +1,45 @@
-# Emlak AI Asistanı
+<div align="center">
 
-A production RAG chatbot for real estate offices. Upload property listing PDFs and let customers ask questions in natural language.
+# Emlak AI · Real Estate Assistant
 
-## Live Demo
-- Customer view: https://ref-591055704675.europe-west1.run.app
-- Admin panel: https://ref-591055704675.europe-west1.run.app/admin
+**Turn property PDFs into a searchable conversation in Turkish or English.**
 
-## Architecture
+![React](https://img.shields.io/badge/React-086B86?logo=react&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-265FA5?logo=typescript&logoColor=white) ![FastAPI](https://img.shields.io/badge/FastAPI-007F73?logo=fastapi&logoColor=white) ![ChromaDB](https://img.shields.io/badge/ChromaDB-6546A7) ![Claude](https://img.shields.io/badge/Claude-A54E32?logo=anthropic&logoColor=white)
+
+[Run locally](#local-development) · [Explore the architecture](#how-a-question-becomes-an-answer) · [Deployment](#deployment)
+
+</div>
+
+A real estate office can upload its existing listing sheets. Customers can then ask about rent, location and amenities without opening each PDF.
+
+## A conversation about a listing
+
+*Illustrative example with fictional data.*
+
+| | |
+| :--- | :--- |
+| **Listing PDF** | Karşıyaka, İzmir · 2+1 · ₺32,000/month · Covered parking |
+| **Customer** | Karşıyaka’da 35 bin TL altında kapalı otoparklı bir daire var mı? |
+| **Assistant** | Evet. Karşıyaka’daki 2+1 dairenin aylık kirası 32.000 TL. İlanda kapalı otopark da belirtilmiş. |
+
+## How a question becomes an answer
+
+```mermaid
+flowchart TD
+    A[Agent uploads a PDF] --> B[FastAPI gateway]
+    C[Customer asks a question] --> B
+    B --> D[AI service]
+    D -->|Index listing passages| E[(ChromaDB)]
+    E -->|Relevant passages| D
+    D -->|Question and context| F[Claude]
+    F --> G[Answer in the chat]
 ```
-Frontend (React + Vite + nginx)
-↓
-Backend (FastAPI - API Gateway)
-↓
-AI Service (FastAPI + LangChain + ChromaDB)
-↓
-Claude API (Anthropic)
-```
 
-## Tech Stack
-
-- **Frontend:** React, TypeScript, Vite, React Router, react-markdown
-- **Backend:** Python, FastAPI, httpx
-- **AI Layer:** LangChain, ChromaDB, HuggingFace sentence-transformers, Anthropic Claude API
-- **Infrastructure:** Google Cloud Run, Docker, Cloud Build (CI/CD)
-
-## Features
-
-- PDF upload and automatic indexing
-- Semantic search with ChromaDB vector database
-- Natural language Q&A powered by Claude claude-sonnet-4-5
-- Multilingual support (Turkish/English)
-- Admin panel for document management
-- Customer-facing chat interface
-- CI/CD via Google Cloud Build
+| Component | Responsibility |
+| :--- | :--- |
+| [Web app](frontend/) | React and TypeScript provide the customer chat and the document management panel. |
+| [API gateway](backend/) | FastAPI forwards uploads and chat requests to the AI service using HTTPX. |
+| [Retrieval service](ai-service/) | Sentence Transformers embeds listing text. LangChain coordinates retrieval from ChromaDB and answer generation with Claude. |
 
 ## Local Development
 
